@@ -271,15 +271,6 @@ The application uses PostgreSQL with TypeORM on the backend side. Here are its e
   - `topSpenderId` (UUID) - User with highest expenses
   - `topEarnerId` (UUID) - User with highest income
 
-### Bot (SQLite) Tables
-
-The application uses sqlite3 on the bot side for local data persistence. The schema includes:
-
-- **Users** - User accounts with authentication
-- **Families** - Family groups and members
-- **Transactions** - Income and expense records
-- **JWT Tokens** - Refresh token storage (for bot)
-
 ## Technologies Used
 
 ### Frontend
