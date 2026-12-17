@@ -120,6 +120,7 @@ export default function Register() {
           username,
           password,
           repeat_password: repeatPassword,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         }),
         mode: "cors",
         headers: {

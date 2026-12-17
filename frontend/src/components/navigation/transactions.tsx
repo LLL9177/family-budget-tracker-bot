@@ -60,7 +60,7 @@ export default function Transactions({ hide }: Props) {
       try {
         const res = await fetch(
           import.meta.env.VITE_BACKEND_URL +
-          `/transaction/get_family_transactions?family_uuid=${family.id}`,
+            `/transaction/get_family_transactions?family_uuid=${family.id}`,
           {
             method: "GET",
             credentials: "include",
@@ -113,7 +113,7 @@ export default function Transactions({ hide }: Props) {
       try {
         await fetch(
           import.meta.env.VITE_BACKEND_URL +
-          `/transaction/delete?id=${transaction.id}`,
+            `/transaction/delete?id=${transaction.id}`,
           {
             method: "POST",
             credentials: "include",
@@ -126,7 +126,7 @@ export default function Transactions({ hide }: Props) {
 
         const res = await fetch(
           import.meta.env.VITE_BACKEND_URL +
-          "/transaction/get_family_transactions",
+            "/transaction/get_family_transactions",
           {
             method: "GET",
             credentials: "include",
@@ -213,9 +213,11 @@ export default function Transactions({ hide }: Props) {
                         </span>
                         <span className="text-lg text-gray-400">
                           {t.submittedAt}:{" "}
-                          {new Date(transaction.createdAt).toLocaleString(
-                            "de-DE"
-                          )}
+                          {
+                            new Date(transaction.createdAt)
+                              .toLocaleString("de-DE")
+                              .split(",")[0]
+                          }
                         </span>
                       </div>
                       <div
@@ -232,7 +234,7 @@ export default function Transactions({ hide }: Props) {
                     {transaction.comment && (
                       <div className="flex flex-col gap-2">
                         <span>Comment</span>
-                        <div className="border rounded-xl p-2 bg-[#FFFFFF04]">
+                        <div className="rounded-xl border bg-[#FFFFFF04] p-2">
                           {transaction.comment}
                         </div>
                       </div>

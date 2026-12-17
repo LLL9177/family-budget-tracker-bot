@@ -52,6 +52,7 @@ export default function Dashboard() {
   const { setTransactions, transactions } = useContext(TransactionsContext);
   const [prevMonth, setPrevMonth] = useState<IFetchError | IMonthlySummary>();
   const { setFamily } = useContext(FamilyContext);
+  const [timezone, setTiemzone] = useState<string>();
 
   const t = i18n[localStorage.getItem("lang") == "en" ? "en" : "uk"];
 
@@ -285,6 +286,31 @@ export default function Dashboard() {
     getProfile();
   }, [auth.access, navigate, setFamily, setTransactions]);
 
+  useEffect(() => {
+    if (timezone) return;
+
+    async function fetchTimezone() {
+      try {
+        const data = await fetch(import.meta.env + "/user/default/timezone", {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: auth.access  ? `Bearer ${auth.access}` : ""
+          }
+        });
+
+        if (!data.ok) throw new Error(data.statusText);
+
+      
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    fetchTimezone();
+  }, []);
+
   return (
     <div className="flex h-full w-[100vw] flex-col items-center justify-center bg-[url('/main-background-light.jpg')] bg-cover bg-fixed bg-center dark:bg-[url('/main-background.png')]">
       <Navigation exclude="dashboard" />
@@ -352,7 +378,7 @@ export default function Dashboard() {
               />
             </div>
           </div>
-          <div className="mb-5 mt-60 lg:mt-0 flex w-screen flex-col items-center justify-center gap-5 overflow-x-scroll lg:flex-row lg:items-start">
+          <div className="mt-60 mb-5 flex w-screen flex-col items-center justify-center gap-5 overflow-x-scroll lg:mt-0 lg:flex-row lg:items-start">
             <SpenderLeaderboard topSpenders={topSpenders} />
             <EarnerLeaderboard topEarners={topEarners} />
             <EarnerCategoryLeaderboard topEarnerCategories={topEarnedFrom} />

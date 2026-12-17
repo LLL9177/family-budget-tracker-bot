@@ -120,6 +120,17 @@ export default function Login() {
         setIsAlertVisible(false);
       }, 6000);
     } else {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+      await fetch(import.meta.env.VITE_BACKEND_URL + "/user/timezone", {
+        method: "POST",
+        credentials: "include",
+        body: JSON.stringify({ timezone }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
       auth.setAccess(data.access_token.access);
       navigate("/dashboard");
     }
@@ -133,7 +144,7 @@ export default function Login() {
       }
     >
       <Navigation exclude="login" />
-      <form className="flex justify-center items-center">
+      <form className="flex items-center justify-center">
         <Card className="w-[90%] lg:w-100">
           <CardHeader>
             <CardTitle>{t.title}</CardTitle>

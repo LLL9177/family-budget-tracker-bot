@@ -13,6 +13,7 @@ import math
 from fastapi import FastAPI
 from pydantic import BaseModel
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 load_dotenv()
 API_TOKEN = os.getenv("API_TOKEN")
@@ -298,14 +299,16 @@ def translate_category(cat, lang):
     return cat
 
 
-def format_date(created, lang):
+def format_date(created, timezone, lang):
     try:
-        dt = datetime.datetime.fromisoformat(created.replace("Z", ""))
+        dt = datetime.datetime.fromisoformat(created)
+        dt = dt.astimezone(timezone)
+
         if lang == "uk":
             month = dt.strftime('%b')
             month_uk = month_translations.get(month, month)
-            return dt.strftime(f"%d {month_uk} %H:%M")
-        return dt.strftime("%d %b %H:%M")
+            return dt.strftime(f"%d {month_uk}")
+        return dt.strftime("%d %b")
     except:
         return created[:16]
 
@@ -606,6 +609,10 @@ def recievement_process(msg, category, *, lang):
             bot.register_next_step_handler(m, get_date)
             return
 
+        timezone = get_timezone(msg.from_user.id)
+
+        date = date.astimezone(timezone)
+
         result = recievement_process_db(
             amount, 
             date, 
@@ -761,6 +768,10 @@ def payment_process(msg, category, *, lang):
             bot.register_next_step_handler(m, get_date)
             return
 
+        timezone = get_timezone(msg.from_user.id)
+
+        date = datetime.datetime.fromisoformat(date).astimezone(timezone).isoformat()
+
         res = payment_process_db(
             amount, 
             date, 
@@ -828,10 +839,12 @@ def user_data(msg, from_user, *, lang):
         bot.send_message(msg.chat.id, t("no_transactions"))
         return
 
+    timezone = get_timezone(from_user.id)
+
     transactions = transactions.json()
     transactions = list(
         filter(
-            lambda x: datetime.datetime.fromisoformat(x["createdAt"]).month == datetime.datetime.now().month,
+            lambda x: datetime.datetime.fromisoformat(x["createdAt"]).astimezone(timezone).month == datetime.datetime.now().month, 
             transactions
         )
     )
@@ -856,6 +869,7 @@ def user_data(msg, from_user, *, lang):
         reverse=True,
         key=lambda x: datetime.datetime.fromisoformat(x["createdAt"]).timestamp()
     )
+
     for tx in transactions[:10]:
         amount = tx["amount"]
         category = translate_category(
@@ -866,7 +880,7 @@ def user_data(msg, from_user, *, lang):
             ]["eng" if lang == "en" else "ukr"],
             lang
         )
-        date_str = format_date(tx["createdAt"], lang)
+        date_str = format_date(tx["createdAt"], timezone, lang)
         sign = "💸" if amount < 0 else "💰"
         tx_lines += f"{sign} {amount:+} | {category} | {date_str}\n"
 
@@ -905,10 +919,12 @@ def family(msg, from_user, *, lang):
         sync_family(m, lang=lang)
         return
 
+    timezone = get_timezone(from_user.id)
+
     transactions = family_data.json()
     transactions = list(
         filter(
-            lambda x: datetime.datetime.fromisoformat(x["createdAt"]).month == datetime.datetime.now().month, 
+            lambda x: datetime.datetime.fromisoformat(x["createdAt"]).astimezone(timezone).month == datetime.datetime.now().month, 
             transactions
         )
     )
@@ -1069,6 +1085,13 @@ def google_auth(msg, family_id, user_id, *, lang):
 
 
 # ======================== DB AND REQUESTS ========================
+def get_timezone(telegram_id):
+    tz = fetch(f"/user/timezone?telegram_id={telegram_id}", method="get").text
+    if tz is None:
+        return ZoneInfo("Atlantic/Reykjavik")
+
+    return ZoneInfo(tz)
+
 def login(telegram_id, password, t_username, id, chat_id, lang):
     res = fetch("/auth/bot/login", {
         "telegramId": telegram_id,
