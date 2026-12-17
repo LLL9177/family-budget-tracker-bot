@@ -43,7 +43,7 @@ export class AuthGuard implements CanActivate {
         res.cookie('refresh', tokens.refresh, {
           httpOnly: true,
           secure: process.env.SECURE_CONNECTION == 'true',
-          sameSite: 'none',
+          sameSite: process.env.SECURE_CONNECTION == 'true' ? 'none' : 'lax',
           maxAge: 1000 * 60 * 60 * 24 * 5,
         });
 

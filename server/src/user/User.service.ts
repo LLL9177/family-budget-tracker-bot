@@ -23,6 +23,9 @@ interface IUserService {
   userType(id: string): Promise<'google' | 'local'>;
   setAvatar(file: Express.Multer.File, userId: string): Promise<void>;
   findByTelegramId(telegramId: bigint): Promise<UserEntity | null>;
+  getUserTimezone(telegramId: bigint): Promise<string | void>;
+  setUserTimezone(timezone: string, userId: string): Promise<void>;
+  defaultGetUserTimezone(userId: string): Promise<string | null>;
 }
 
 @Injectable()
@@ -39,6 +42,7 @@ export class UserService implements IUserService {
       email: data.email,
       username: data.username,
       password: this.hashService.hash(data.password),
+      timezone: data.timezone,
     });
   }
 
@@ -136,5 +140,26 @@ export class UserService implements IUserService {
       where: { telegramId },
       relations: { family: true },
     });
+  }
+
+  async getUserTimezone(telegramId: bigint): Promise<string | void> {
+    const user = await this.userRepository.findOneBy({ telegramId });
+    if (!user) throw new NotFoundException('User not found');
+    return user.timezone;
+  }
+
+  async setUserTimezone(timezone: string, userId: string): Promise<void> {
+    const user = await this.userRepository.findOneBy({ id: userId });
+    if (!user) throw new NotFoundException('User not found');
+
+    user.timezone = timezone;
+    await this.userRepository.save(user);
+  }
+
+  async defaultGetUserTimezone(userId: string): Promise<string | null> {
+    const user = await this.userRepository.findOneBy({ id: userId });
+    if (!user) throw new NotFoundException('User not found');
+
+    return user.timezone;
   }
 }

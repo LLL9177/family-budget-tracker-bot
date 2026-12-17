@@ -1,4 +1,4 @@
-import { IsEmail, IsString } from 'class-validator';
+import { IsEmail, IsString, IsTimeZone } from 'class-validator';
 
 export class UserDto {
   @IsEmail()
@@ -12,4 +12,7 @@ export class UserDto {
 
   @IsString()
   repeat_password: string;
+
+  @IsTimeZone()
+  timezone: string;
 }

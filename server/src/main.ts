@@ -9,6 +9,7 @@ async function bootstrap() {
   app.enableCors({
     origin: process.env.FRONTEND_URL,
     credentials: true,
+    methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
     exposedHeaders: ['x-access-token', 'x-refresh-token'],
   });
   app.use(cookieParser());

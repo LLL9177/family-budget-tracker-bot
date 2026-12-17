@@ -138,6 +138,7 @@ export class AuthService implements IAuthService {
       email: data.email,
       password,
       repeat_password: password,
+      timezone: "Europe/Germany" // default
     });
 
     if (!access) throw new Error('No access');
