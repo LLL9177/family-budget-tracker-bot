@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useContext, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,7 @@ import Users from "./users";
 import TelegramRequests from "./telegram-request";
 
 const MARGIN = 40;
+const PAGE_SIZE = 10;
 
 function getNearestCorner(x: number, y: number) {
   const corners = [
@@ -73,7 +74,8 @@ export default function Navigation({ exclude }: { exclude: string }) {
     "tutorial",
     "notifications",
     "switchLanguage",
-    "categories"
+    "categories",
+    "settings",
   ];
 
   const i18n = {
@@ -94,6 +96,7 @@ export default function Navigation({ exclude }: { exclude: string }) {
         switchLanguage: "Switch Language",
         tutorial: "Tutorial",
         categories: "Categories",
+        settings: "Settings",
       },
     },
 
@@ -114,6 +117,7 @@ export default function Navigation({ exclude }: { exclude: string }) {
         switchLanguage: "Змінити мову",
         tutorial: "Посібник",
         categories: "Категорії",
+        settings: "Налаштування",
       },
     },
   };
@@ -122,6 +126,7 @@ export default function Navigation({ exclude }: { exclude: string }) {
 
   const [isOpen, setIsOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [currentPage, setCurrentPage] = useState(0);
   const [position, setPosition] = useState({ x: MARGIN, y: MARGIN });
 
   const isDraggingRef = useRef(false);
@@ -138,6 +143,11 @@ export default function Navigation({ exclude }: { exclude: string }) {
     ITEMS.splice(itemIndex, 1);
   }
 
+  const pageCount = Math.ceil(ITEMS.length / PAGE_SIZE);
+  const visibleItems = ITEMS.slice(
+    currentPage * PAGE_SIZE,
+    (currentPage + 1) * PAGE_SIZE
+  );
   const t = i18n[localStorage.getItem("lang") == "en" ? "en" : "uk"];
 
   useEffect(() => {
@@ -204,7 +214,17 @@ export default function Navigation({ exclude }: { exclude: string }) {
     }
 
     if (isMobile) {
-      setIsOpen((v) => !v);
+      if (isOpen) {
+        setIsOpen(false);
+        setPosition(cornerPositionRef.current);
+      } else {
+        const x =
+          position.x <= window.innerWidth / 2
+            ? Math.max(position.x, 60)
+            : Math.min(position.x, window.innerWidth - 60);
+        setPosition({ ...position, x });
+        setIsOpen(true);
+      }
       return;
     }
 
@@ -261,13 +281,14 @@ export default function Navigation({ exclude }: { exclude: string }) {
       navigate("/tutorial");
     } else if (item == t.items.categories) {
       navigate("/categories");
+    } else if (item == t.items.settings) {
+      navigate("/settings");
     }
   }
 
   function handleItemClick(item: string) {
     if (item == t.items.switchLanguage) {
       const lang = localStorage.getItem("lang");
-      console.log(lang);
       localStorage.setItem("lang", lang == "en" ? "uk" : "en");
       window.location.reload();
       return;
@@ -278,6 +299,7 @@ export default function Navigation({ exclude }: { exclude: string }) {
 
   const growUp = position.y > window.innerHeight / 2;
   const growLeft = position.x > window.innerWidth / 2;
+  const pageControlsOffset = isMobile ? 44 : 82;
 
   return (
     <>
@@ -334,6 +356,45 @@ export default function Navigation({ exclude }: { exclude: string }) {
             </motion.button>
           </FixedAnchor>
 
+          {isOpen && pageCount > 1 && (
+            <>
+              <FixedAnchor
+                x={position.x - pageControlsOffset}
+                y={position.y}
+                className="z-40"
+              >
+                <button
+                  type="button"
+                  aria-label={`Previous menu page (${currentPage + 1} of ${pageCount})`}
+                  disabled={currentPage === 0}
+                  onClick={() =>
+                    setCurrentPage((page) => Math.max(0, page - 1))
+                  }
+                  className="rounded-full bg-black p-2 text-white shadow-md disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-black"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+              </FixedAnchor>
+              <FixedAnchor
+                x={position.x + pageControlsOffset}
+                y={position.y}
+                className="z-40"
+              >
+                <button
+                  type="button"
+                  aria-label={`Next menu page (${currentPage + 1} of ${pageCount})`}
+                  disabled={currentPage >= pageCount - 1}
+                  onClick={() =>
+                    setCurrentPage((page) => Math.min(pageCount - 1, page + 1))
+                  }
+                  className="rounded-full bg-black p-2 text-white shadow-md disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-black"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </FixedAnchor>
+            </>
+          )}
+
           {/* MOBILE: column card menu */}
           {isMobile && (
             <AnimatePresence>
@@ -358,7 +419,7 @@ export default function Navigation({ exclude }: { exclude: string }) {
                   exit={{ opacity: 0, scale: 0.9, y: growUp ? 10 : -10 }}
                   transition={{ type: "spring", stiffness: 300, damping: 26 }}
                 >
-                  {ITEMS.map((key, i) => {
+                  {visibleItems.map((key, i) => {
                     const item = t.items[key as keyof typeof t.items];
                     return (
                       <motion.button
@@ -386,10 +447,10 @@ export default function Navigation({ exclude }: { exclude: string }) {
           {!isMobile && (
             <AnimatePresence mode="popLayout">
               {isOpen &&
-                ITEMS.map((key, i) => {
+                visibleItems.map((key, i) => {
                   const item = t.items[key as keyof typeof t.items];
-                  const radius = 250;
-                  const angle = (i / ITEMS.length) * Math.PI * 2;
+                  const radius = 200;
+                  const angle = (i / visibleItems.length) * Math.PI * 2;
                   const x = position.x + Math.cos(angle) * radius;
                   const y = position.y + Math.sin(angle) * radius;
 

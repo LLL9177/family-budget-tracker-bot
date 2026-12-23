@@ -18,6 +18,7 @@ import Register from "./components/register";
 import Renew from "./components/renew";
 import Tutorial from "./components/tutorial/tutorial";
 import Categories from "./components/category/categories";
+import Settings from "./components/settings/settings";
 
 export function App() {
   const [access, setAccess] = useState("");
@@ -43,6 +44,7 @@ export function App() {
             <Route path="/user" element={<User />} />
             <Route path="/tutorial" element={<Tutorial />} />
             <Route path="/categories" element={<Categories />} />
+            <Route path="/settings" element={<Settings />} />
           </Routes>
         </FamilyContext>
       </TransactionsContext>

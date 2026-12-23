@@ -42,7 +42,7 @@ export class UserService implements IUserService {
       email: data.email,
       username: data.username,
       password: this.hashService.hash(data.password),
-      timezone: data.timezone,
+      timezone: data.timezone ?? undefined,
     });
   }
 

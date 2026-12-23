@@ -65,6 +65,6 @@ export class UserEntity {
   @OneToMany(() => TelegramEntity, (telegram) => telegram.user)
   telegramRequests: TelegramEntity[];
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, default: 'Europe/Berlin' })
   timezone: string;
 }
