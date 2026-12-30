@@ -16,6 +16,7 @@ const i18n = {
     invalidUUID: "Please enter a valid UUID.",
     connectToFamily: "Connect to a Family",
     join: "Join",
+    "User is already in this family.": "User is already in this family.",
   },
   uk: {
     joinRequestSent:
@@ -24,6 +25,7 @@ const i18n = {
     invalidUUID: "Будь ласка, введіть дійсний UUID.",
     connectToFamily: "Приєднатися до сім'ї",
     join: "Приєднатися",
+    "User is already in this family.": "Користувач вже є частиною цієї сім'ї.",
   },
 };
 
@@ -55,7 +57,14 @@ export default function ConnectFamily() {
         }
       );
       if (!result.ok) {
-        console.error(result);
+        const body: { message: string } = await result.json();
+        const key = body.message;
+
+        setError(
+          Object.hasOwn(t, key)
+            ? t[key as keyof typeof t]
+            : t.somethingWrongOnFamilyJoin
+        );
       } else {
         setMessage(t.joinRequestSent);
         navigate("/dashboard");

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -201,6 +202,9 @@ export class FamilyService implements IFamilyService {
       relations: { owner: { notifications: true } },
     });
     if (!family) throw new NotFoundException('Family not found');
+
+    if (user.family.id == family.id)
+      throw new ConflictException('User is already in this family.');
 
     user.requestingToJoinFamily = family;
     if (family.joinRequests) {
