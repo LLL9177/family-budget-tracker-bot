@@ -127,8 +127,6 @@ export default function Family() {
   const auth = useContext(AuthContext);
 
   const familyContext = useContext(FamilyContext);
-  const family = familyContext.family;
-  const setFamily = familyContext.setFamily;
 
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
@@ -143,7 +141,7 @@ export default function Family() {
   const t = i18n[localStorage.getItem("lang") == "en" ? "en" : "uk"];
 
   const refetchFamily = useCallback(async () => {
-    const id = familyId ?? family?.id;
+    const id = familyId ?? familyContext.family?.id;
     if (!id) throw new Error("Family ID is required to refresh family data");
 
     const res = await fetch(
@@ -162,12 +160,12 @@ export default function Family() {
     const data = await res.json();
     if (!data.id) throw new Error(data.error ?? "Failed to fetch family data");
 
-    setFamily(data);
-  }, [auth.access, family?.id, familyId, setFamily]);
+    familyContext.setFamily(data);
+  }, [auth.access, familyContext.family?.id, familyContext.setFamily, familyId]);
 
   useEffect(() => {
     async function fetchFamilyData() {
-      if (family || !familyId) return;
+      if (familyContext.family || !familyId) return;
       try {
         await refetchFamily();
       } catch (err) {
@@ -176,7 +174,7 @@ export default function Family() {
     }
 
     fetchFamilyData();
-  }, [family, familyId, refetchFamily]);
+  }, [familyContext.family, familyId, refetchFamily]);
 
   async function uploadAvatar(e: React.ChangeEvent<HTMLInputElement>) {
     if (!e.target.files?.[0] || !familyContext.family) return;

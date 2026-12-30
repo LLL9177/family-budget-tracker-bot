@@ -7,7 +7,7 @@ export interface IUserData {
   id: string;
   username: string;
   avatar: { url: string };
-  family: IFamily;
+  family?: IFamily | null;
   familyOwned?: { id: string } | null;
   email: string;
   roles: RolesEnum[];

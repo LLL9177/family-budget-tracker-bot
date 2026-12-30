@@ -294,23 +294,21 @@ export default function Navigation({ exclude }: { exclude: string }) {
 
   return (
     <>
-      {family && (
-        <>
-          {/* Backdrop — mobile only */}
-          {isMobile && (
-            <AnimatePresence>
-              {isOpen && (
-                <motion.div
-                  className="fixed inset-0 z-10 bg-black/30 backdrop-blur-sm dark:bg-black/50"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  onClick={toggleMenu}
-                />
-              )}
-            </AnimatePresence>
+      {/* Backdrop — mobile only */}
+      {isMobile && (
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              className="fixed inset-0 z-10 bg-black/30 backdrop-blur-sm dark:bg-black/50"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={toggleMenu}
+            />
           )}
+        </AnimatePresence>
+      )}
 
           {/* Main button */}
           <FixedAnchor
@@ -486,19 +484,17 @@ export default function Navigation({ exclude }: { exclude: string }) {
             </AnimatePresence>
           )}
 
-          <AnimatePresence>
-            {openedItem == t.items.notifications ? (
-              <Notifications hide={() => setOpenedItem(null)} />
-            ) : openedItem == t.items.transactions ? (
-              <Transactions hide={() => setOpenedItem(null)} />
-            ) : openedItem == t.items.users ? (
-              <Users hide={() => setOpenedItem(null)} />
-            ) : (
-              <></>
-            )}
-          </AnimatePresence>
-        </>
-      )}
+      <AnimatePresence>
+        {openedItem == t.items.notifications ? (
+          <Notifications hide={() => setOpenedItem(null)} />
+        ) : openedItem == t.items.transactions ? (
+          <Transactions hide={() => setOpenedItem(null)} />
+        ) : openedItem == t.items.users ? (
+          <Users hide={() => setOpenedItem(null)} />
+        ) : (
+          <></>
+        )}
+      </AnimatePresence>
     </>
   );
 }

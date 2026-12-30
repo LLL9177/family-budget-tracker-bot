@@ -191,7 +191,7 @@ export default function User_en() {
         onChange={handleAvatarUpload}
       />
       <>
-        {user?.family.banner?.url && (
+        {user?.family?.banner?.url && (
           <img
             src={user.family.banner.url}
             alt=""
@@ -255,7 +255,7 @@ export default function User_en() {
                 </div>
               </div>
               <p className="mt-2 text-zinc-400">
-                {t.memberOf} {user?.family?.name ?? "No Family"}
+                {t.memberOf} {user?.family?.name ?? t.noFamily}
               </p>
             </div>
           </div>
@@ -267,11 +267,19 @@ export default function User_en() {
             </div>
 
             <div
-              className="cursor-pointer rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:border-white/20 hover:bg-white/10"
-              onClick={() => navigate(`/family?id=${user?.family.id}`)}
+              className={`rounded-2xl border border-white/10 bg-white/5 p-6 ${
+                user?.family
+                  ? "cursor-pointer transition hover:border-white/20 hover:bg-white/10"
+                  : ""
+              }`}
+              onClick={
+                user?.family
+                  ? () => navigate(`/family?id=${user.family?.id}`)
+                  : undefined
+              }
             >
               <h2 className="mb-2 text-sm text-zinc-400">{t.family}</h2>
-              <p>{user?.family?.name ?? "None"}</p>
+              <p>{user?.family?.name ?? t.none}</p>
             </div>
           </div>
         </div>
