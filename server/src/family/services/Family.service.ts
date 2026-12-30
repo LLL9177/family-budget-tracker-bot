@@ -267,7 +267,7 @@ export class FamilyService implements IFamilyService {
     );
 
     for (const member of family.members) {
-      if (member.id == family.owner.id) continue;
+      if (member.id == family.owner.id || member.id == userId) continue;
       await this.notificationService.create(
         {
           key: NotificationKeyEnum.USER_JOINED,

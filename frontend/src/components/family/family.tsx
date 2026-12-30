@@ -1,6 +1,6 @@
 import { AuthContext } from "@/contexts/AuthContext";
 import { RolesEnum } from "@/enums/RolesEnum";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 
 import {
   Card,
@@ -127,6 +127,8 @@ export default function Family() {
   const auth = useContext(AuthContext);
 
   const familyContext = useContext(FamilyContext);
+  const family = familyContext.family;
+  const setFamily = familyContext.setFamily;
 
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
@@ -140,31 +142,41 @@ export default function Family() {
   const navigate = useNavigate();
   const t = i18n[localStorage.getItem("lang") == "en" ? "en" : "uk"];
 
+  const refetchFamily = useCallback(async () => {
+    const id = familyId ?? family?.id;
+    if (!id) throw new Error("Family ID is required to refresh family data");
+
+    const res = await fetch(
+      `${import.meta.env.VITE_BACKEND_URL}/family?id=${encodeURIComponent(id)}`,
+      {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: auth.access ? `Bearer ${auth.access}` : "",
+        },
+      }
+    );
+
+    if (!res.ok) throw new Error(res.statusText);
+    const data = await res.json();
+    if (!data.id) throw new Error(data.error ?? "Failed to fetch family data");
+
+    setFamily(data);
+  }, [auth.access, family?.id, familyId, setFamily]);
+
   useEffect(() => {
     async function fetchFamilyData() {
-      if (familyContext.family) return;
+      if (family || !familyId) return;
       try {
-        const data = await fetch(
-          import.meta.env.VITE_BACKEND_URL + "/family?id=" + familyId,
-          {
-            method: "GET",
-            credentials: "include",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: auth.access ? `Bearer ${auth.access}` : "",
-            },
-          }
-        ).then((res) => res.json());
-
-        if (data.id) familyContext.setFamily(data);
-        else throw new Error(data.error);
+        await refetchFamily();
       } catch (err) {
         console.error(err);
       }
     }
 
     fetchFamilyData();
-  }, [auth.access, familyId, familyContext]);
+  }, [family, familyId, refetchFamily]);
 
   async function uploadAvatar(e: React.ChangeEvent<HTMLInputElement>) {
     if (!e.target.files?.[0] || !familyContext.family) return;
@@ -177,26 +189,20 @@ export default function Family() {
       const formData = new FormData();
       formData.append("avatar", file);
 
-      await fetch(import.meta.env.VITE_BACKEND_URL + "/family/avatar", {
-        method: "PATCH",
-        credentials: "include",
-        headers: {
-          Authorization: auth.access ? `Bearer ${auth.access}` : "",
+      const res = await fetch(
+        import.meta.env.VITE_BACKEND_URL + "/family/avatar",
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            Authorization: auth.access ? `Bearer ${auth.access}` : "",
+          },
+          body: formData,
         },
-        body: formData,
-      });
-
-      const res = await fetch(import.meta.env.VITE_BACKEND_URL + "/family?id=" + familyId, {
-        method: "GET",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: auth.access ? `Bearer ${auth.access}` : "",
-        },
-      });
+      );
 
       if (!res.ok) throw new Error(res.statusText);
-      familyContext.setFamily(await res.json());
+      await refetchFamily();
     } catch (err) {
       console.error(err);
     } finally {
@@ -215,29 +221,20 @@ export default function Family() {
       const formData = new FormData();
       formData.append("banner", file);
 
-      await fetch(import.meta.env.VITE_BACKEND_URL + "/family/banner", {
-        method: "PATCH",
-        credentials: "include",
-        headers: {
-          Authorization: auth.access ? `Bearer ${auth.access}` : "",
-        },
-        body: formData,
-      });
-
       const res = await fetch(
-        import.meta.env.VITE_BACKEND_URL + "/family?id=" + familyId,
+        import.meta.env.VITE_BACKEND_URL + "/family/banner",
         {
-          method: "GET",
+          method: "PATCH",
           credentials: "include",
           headers: {
-            "Content-Type": "application/json",
             Authorization: auth.access ? `Bearer ${auth.access}` : "",
           },
+          body: formData,
         }
       );
 
       if (!res.ok) throw new Error(res.statusText);
-      familyContext.setFamily(await res.json());
+      await refetchFamily();
     } catch (err) {
       console.error(err);
     } finally {
@@ -276,110 +273,72 @@ export default function Family() {
     tokenData?.id === familyContext.family.owner.id &&
     tokenData.roles.includes(RolesEnum.FAMILY_OWNER);
 
-  function acceptJoinRequest(userId: string) {
+  async function acceptJoinRequest(userId: string) {
     if (!isOwner) return;
-    async function fetchData(userId: string) {
-      if (!familyContext.family) return;
-      try {
-        await fetch(
-          import.meta.env.VITE_BACKEND_URL + "/family/accept_join_request",
-          {
-            method: "POST",
-            credentials: "include",
-            body: JSON.stringify({ id: userId }),
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${auth.access}`,
-            },
-          }
-        );
-        const res = await fetch(import.meta.env.VITE_BACKEND_URL + "/family", {
-          method: "GET",
+    try {
+      const res = await fetch(
+        import.meta.env.VITE_BACKEND_URL + "/family/accept_join_request",
+        {
+          method: "POST",
           credentials: "include",
+          body: JSON.stringify({ id: userId }),
           headers: {
             "Content-Type": "application/json",
-            Authorization: auth.access ? `Bearer ${auth.access}` : "",
+            Authorization: `Bearer ${auth.access}`,
           },
-        });
+        }
+      );
 
-        if (!res.ok) throw new Error(res.statusText);
-        familyContext.setFamily(await res.json());
-      } catch (err) {
-        console.error(err);
-      }
+      if (!res.ok) throw new Error(res.statusText);
+      await refetchFamily();
+    } catch (err) {
+      console.error(err);
     }
-
-    fetchData(userId);
   }
 
-  function rejectJoinRequest(userId: string) {
+  async function rejectJoinRequest(userId: string) {
     if (!isOwner) return;
-    async function fetchData(userId: string) {
-      try {
-        await fetch(
-          import.meta.env.VITE_BACKEND_URL + "/family/reject_join_request",
-          {
-            method: "POST",
-            credentials: "include",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${auth.access}`,
-            },
-            body: JSON.stringify({ id: userId }),
-          }
-        );
-        const res = await fetch(import.meta.env.VITE_BACKEND_URL + "/family", {
-          method: "GET",
+    try {
+      const res = await fetch(
+        import.meta.env.VITE_BACKEND_URL + "/family/reject_join_request",
+        {
+          method: "POST",
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
-            Authorization: auth.access ? `Bearer ${auth.access}` : "",
+            Authorization: `Bearer ${auth.access}`,
           },
-        });
+          body: JSON.stringify({ id: userId }),
+        }
+      );
 
-        if (!res.ok) throw new Error(res.statusText);
-        familyContext.setFamily(await res.json());
-      } catch (err) {
-        console.error(err);
-      }
+      if (!res.ok) throw new Error(res.statusText);
+      await refetchFamily();
+    } catch (err) {
+      console.error(err);
     }
-
-    fetchData(userId);
   }
 
-  function kickMember(id: string) {
-    async function fetchData() {
-      try {
-        await fetch(
-          import.meta.env.VITE_BACKEND_URL + "/family/remove_member",
-          {
-            method: "POST",
-            credentials: "include",
-            body: JSON.stringify({ user_id: id }),
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: auth.access ? `Bearer ${auth.access}` : "",
-            },
-          }
-        );
-
-        const res = await fetch(import.meta.env.VITE_BACKEND_URL + "/family", {
-          method: "GET",
+  async function kickMember(id: string) {
+    try {
+      const res = await fetch(
+        import.meta.env.VITE_BACKEND_URL + "/family/remove_member",
+        {
+          method: "POST",
           credentials: "include",
+          body: JSON.stringify({ user_id: id }),
           headers: {
             "Content-Type": "application/json",
             Authorization: auth.access ? `Bearer ${auth.access}` : "",
           },
-        });
+        }
+      );
 
-        if (!res.ok) throw new Error(res.statusText);
-        familyContext.setFamily(await res.json());
-      } catch (err) {
-        console.error(err);
-      }
+      if (!res.ok) throw new Error(res.statusText);
+      await refetchFamily();
+    } catch (err) {
+      console.error(err);
     }
-
-    fetchData();
   }
 
   return (
