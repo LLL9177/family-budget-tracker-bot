@@ -148,6 +148,12 @@ export class AuthService implements IAuthService {
     const user = await this.userService.findByUsername(data.username);
     if (!user) throw new NotFoundException('User not found');
 
+    const oldUser = await this.userService.findByTelegramId(data.telegramId);
+    if (oldUser) {
+      oldUser.telegramId = null;
+      await this.userService.save(oldUser);
+    }
+
     user.telegramId = data.telegramId;
 
     await this.userService.save(user);

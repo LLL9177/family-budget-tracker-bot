@@ -47,7 +47,7 @@ i18n = {
         "follow_auth_url_button": "Follow the link",
         "follow_auth_url": "Follow this link to log in to your account",
         "auth_deny": "Error: Unauthorized. Please try again.",
-        "auth_accept": "You have successfully logged into your account",
+        "auth_accept": "You have successfully logged in as ",
 
         # Main menu
         "choose_action": "Choose an action:",
@@ -141,7 +141,7 @@ i18n = {
         "follow_auth_url_button": "Перейти за посиланням",
         "follow_auth_url": "Перейдіть за цим посиланням щоб увійти в аккаунт",
         "auth_deny": "Помилка: Неавторизовано. Спробуйте ще раз",
-        "auth_accept": "Ви успішно увійшли в свій аккаунт",
+        "auth_accept": "Ви успішно увійшли як ",
 
         # Main menu
         "choose_action": "Виберіть дію:",
@@ -321,7 +321,7 @@ async def auth_result(data: AuthResult):
         bot.send_message(data.chat_id, t("auth_deny"))
         return
 
-    bot.send_message(data.chat_id, t("auth_accept"))
+    bot.send_message(data.chat_id, t("auth_accept") + data.username)
     m = bot.send_message(data.chat_id, t("loading"))
     main_menu(m, lang=data.lang)
 
