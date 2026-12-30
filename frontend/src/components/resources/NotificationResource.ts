@@ -67,16 +67,6 @@ export const notificationResource = {
     }),
   },
 
-  LOGIN_REQUEST: {
-    title: ({ telegramUsername }: { telegramUsername: string }) => ({
-      en: `New login request by @${telegramUsername}`,
-      uk: `Новий запит на вхід від @${telegramUsername}`,
-    }),
-    body: ({ telegramUsername }: { telegramUsername: string }) => ({
-      en: `@${telegramUsername} sent a login request via bot.`,
-      uk: `@${telegramUsername} надіслав запит на вхід через бота.`,
-    }),
-  },
 };
 
 type Lang = "en" | "uk";

@@ -4,10 +4,8 @@ import { UserEntity } from '../user/entities/User.entity';
 import { FamilyEntity } from '../family/entities/Family.entity';
 import { TransactionEntity } from '../transaction/entities/Transaction.entity';
 import { MonthlySummaryEntity } from '../transaction/entities/MonthlySummary.entity';
-import { OneTimePasswordEntity } from '../one-time-password/entities/OneTimePassword.entity';
 import { FileEntity } from '../file/entities/File.entity';
 import { NotificationEntity } from '../notification/entities/Notifitcation.entity';
-import { TelegramEntity } from '../telegram/entities/Telegram.entity';
 import { CategoryEntity } from '../category/entities/Category.entity';
 import { GlobalCategoryEntity } from '../category/entities/GlobalCategory.entity';
 dotenv.config();
@@ -24,13 +22,11 @@ export const AppDataSource = new DataSource({
     FamilyEntity,
     TransactionEntity,
     MonthlySummaryEntity,
-    OneTimePasswordEntity,
     FileEntity,
     NotificationEntity,
-    TelegramEntity,
     CategoryEntity,
     GlobalCategoryEntity,
   ],
   synchronize: false,
-  migrations: [__dirname + '/*migrations.ts'],
+  migrations: [__dirname + '/migrations/*.ts'],
 });

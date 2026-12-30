@@ -14,22 +14,18 @@ import { UserEntity } from 'src/user/entities/User.entity';
 import { IAccessToken } from 'src/types/IAccessToken.interface';
 import { GoogleAuthDto } from 'src/dtos/GoogleAuth.dto';
 import { IGoogleAuth } from 'src/types/GoogleAuth.interface';
-import { OneTimePasswordService } from '../../one-time-password/services/OneTimePassword.service';
 import { UserDto } from '../../dtos/user.dto';
-import { TelegramService } from '../../telegram/services/Telegram.service';
-import { BotLoginDto } from '../../dtos/BotLogin.dto';
-import { BotGoogleLoginDto } from '../../dtos/BotGoogleLogin.dto';
 import { IUser } from '../../types/User.interface';
+import { IBotAuth } from 'src/types/BotAuth.interface';
 
 interface IAuthService {
   register(data: UserDto): Promise<IAccessToken | void>; // although it will 100% return the first option
   getProfile(user_id: string): Promise<UserEntity>;
   login(data: LoginDto): Promise<IAccessToken | void>;
-  botLogin(data: BotLoginDto): Promise<void>;
   googleAuth(data: GoogleAuthDto): Promise<IAccessToken | void>;
-  botGoogleAuth(data: BotGoogleLoginDto): Promise<IAccessToken | void>;
   botGetProfile(telegramId: bigint): Promise<IUser>;
   telegramLogout(userId: string): Promise<void>;
+  botAuth(data: IBotAuth): Promise<void>;
 }
 
 @Injectable()
@@ -38,8 +34,6 @@ export class AuthService implements IAuthService {
     private readonly userService: UserService,
     private readonly jwtService: JwtTokenService,
     private readonly hashService: HashService,
-    private readonly otpService: OneTimePasswordService,
-    private readonly telegramService: TelegramService,
   ) {}
 
   async register(data: UserDto): Promise<IAccessToken | void> {
@@ -95,16 +89,6 @@ export class AuthService implements IAuthService {
     throw new UnauthorizedException('Incorrect username or password');
   }
 
-  async botLogin(data: BotLoginDto): Promise<void> {
-    const user = await this.userService.findById(data.userId, false, true);
-    if (!user || !user.password) throw new NotFoundException('User not found');
-
-    if (!this.hashService.compare(data.password, user.password))
-      throw new UnauthorizedException();
-
-    await this.telegramService.create({ ...data });
-  }
-
   async googleAuth(data: GoogleAuthDto): Promise<IGoogleAuth | void> {
     const existingUser = await this.userService.findByUsername(data.username);
 
@@ -131,40 +115,16 @@ export class AuthService implements IAuthService {
       return { access_token: jwt };
     }
 
-    const { password, otpId } = await this.otpService.create();
+    if (data.username.length > 40)
+      throw new BadRequestException('Username is too long');
 
-    const access = await this.register({
-      username: data.username,
-      email: data.email,
-      password,
-      repeat_password: password,
+    const user = await this.userService.createGoogleUser(data);
+    const jwt = this.jwtService.sign({
+      id: user.id,
+      roles: JSON.parse(user.roles) as Roles[],
     });
 
-    if (!access) throw new Error('No access');
-
-    const userId = this.jwtService.validateAccess(
-      access.access_token.access,
-    ).id;
-
-    const user = (await this.userService.findById(userId)) as UserEntity;
-    user.googleId = data.googleId;
-    await this.userService.changeUser(user);
-
-    await this.otpService.syncUser(userId, otpId);
-
-    return { ...access, password };
-  }
-
-  async botGoogleAuth(data: BotGoogleLoginDto): Promise<IAccessToken | void> {
-    const user = await this.userService.findById(data.userId, false);
-    if (!user) throw new NotFoundException('User not found');
-
-    if (!(await this.otpService.validate(data.oneTimePassword, user.id)))
-      throw new BadRequestException('Not a valid one-time password');
-
-    await this.telegramService.create({
-      ...data,
-    });
+    return { access_token: jwt };
   }
 
   async botGetProfile(telegramId: bigint): Promise<IUser> {
@@ -182,5 +142,27 @@ export class AuthService implements IAuthService {
 
     user.telegramId = null;
     await this.userService.changeUser(user);
+  }
+
+  async botAuth(data: IBotAuth): Promise<void> {
+    const user = await this.userService.findByUsername(data.username);
+    if (!user) throw new NotFoundException('User not found');
+
+    user.telegramId = data.telegramId;
+
+    await this.userService.save(user);
+
+    await fetch(`${process.env.BOT_URL}/auth_result`, {
+      method: 'POST',
+      body: JSON.stringify({
+        chat_id: data.telegramId,
+        username: user.username,
+        lang: data.lang,
+        result: true,
+      }),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
   }
 }

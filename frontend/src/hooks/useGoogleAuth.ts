@@ -1,12 +1,10 @@
 import { useGoogleLogin } from "@react-oauth/google";
-import { useState } from "react";
 
 export function useGoogleAuth(
   setAccess: (data: string) => void,
   onSuccessFunction?: () => void,
   onErrorFunction?: () => void
 ) {
-  const [generatedPassword, setGeneratedPassword] = useState<string | null>("");
   const googleAuth = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
       const userInfo = await fetch(
@@ -35,9 +33,6 @@ export function useGoogleAuth(
         }
       ).then((res) => res.json());
 
-      if (data.password) setGeneratedPassword(data.password);
-      else setGeneratedPassword(null);
-
       setAccess(data.access_token.access);
       if (onSuccessFunction) onSuccessFunction();
     },
@@ -46,5 +41,5 @@ export function useGoogleAuth(
     },
   });
 
-  return { googleAuth, generatedPassword };
+  return { googleAuth };
 }

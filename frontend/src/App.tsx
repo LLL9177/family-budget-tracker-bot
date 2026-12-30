@@ -15,10 +15,10 @@ import Family from "./components/family/family";
 import Dashboard from "./components/dashboard/dashboard";
 import Login from "./components/Login";
 import Register from "./components/register";
-import Renew from "./components/renew";
 import Tutorial from "./components/tutorial/tutorial";
 import Categories from "./components/category/categories";
 import Settings from "./components/settings/settings";
+import BotAuth from "./components/bot-auth/BotAuth";
 
 export function App() {
   const [access, setAccess] = useState("");
@@ -37,7 +37,6 @@ export function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-            <Route path="/renew" element={<Renew />} />
             <Route path="/connect_family" element={<ConnectFamily />} />
             <Route path="/family" element={<Family />} />
             <Route path="/create_family" element={<CreateFamily />} />
@@ -45,6 +44,7 @@ export function App() {
             <Route path="/tutorial" element={<Tutorial />} />
             <Route path="/categories" element={<Categories />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/auth/bot" element={<BotAuth />} />
           </Routes>
         </FamilyContext>
       </TransactionsContext>

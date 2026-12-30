@@ -6,9 +6,16 @@ import { HashService } from '../auth/services/Hash.service';
 import { UserEntity } from './entities/User.entity';
 import { FileService } from '../file/services/File.service';
 import { FileTypeEnum } from '../enums/FileType.enum';
+import { IUser } from 'src/types/User.interface';
+import { Roles } from '../auth/enums/Roles.enum';
 
 interface IUserService {
   create(user: UserDto): Promise<void>;
+  createGoogleUser(user: {
+    email: string;
+    username: string;
+    googleId: string;
+  }): Promise<UserEntity>;
   findById(id: string, getOwned: boolean): Promise<UserEntity | null>;
   findByUsername(
     username: string,
@@ -26,6 +33,7 @@ interface IUserService {
   getUserTimezone(telegramId: bigint): Promise<string | void>;
   setUserTimezone(timezone: string, userId: string): Promise<void>;
   defaultGetUserTimezone(userId: string): Promise<string | null>;
+  save(data: IUser): Promise<string>;
 }
 
 @Injectable()
@@ -46,12 +54,22 @@ export class UserService implements IUserService {
     });
   }
 
+  async createGoogleUser(data: {
+    email: string;
+    username: string;
+    googleId: string;
+  }): Promise<UserEntity> {
+    return await this.userRepository.save({
+      ...data,
+      roles: JSON.stringify([Roles.USER]),
+    });
+  }
+
   async findById(
     id: string,
     getOwned: boolean = false,
     getPassword: boolean = false,
     getFamily: boolean = !getOwned,
-    getTelegramRequests: boolean = true,
     getNotifications: boolean = true,
     getAvatar: boolean = true,
   ): Promise<UserEntity | null> {
@@ -72,7 +90,6 @@ export class UserService implements IUserService {
         familyOwned: getOwned,
         avatar: getAvatar,
         notifications: getNotifications,
-        telegramRequests: getTelegramRequests,
       },
     });
     if (!user) throw new NotFoundException('User not found');
@@ -161,5 +178,9 @@ export class UserService implements IUserService {
     if (!user) throw new NotFoundException('User not found');
 
     return user.timezone;
+  }
+
+  async save(data: IUser): Promise<string> {
+    return (await this.userRepository.save(data)).id;
   }
 }

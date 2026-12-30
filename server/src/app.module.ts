@@ -10,15 +10,11 @@ import { TransactionModule } from './transaction/transaction.module';
 import { TransactionEntity } from './transaction/entities/Transaction.entity';
 import { MonthlySummaryEntity } from './transaction/entities/MonthlySummary.entity';
 import { UserModule } from './user/user.module';
-import { OneTimePasswordModule } from './one-time-password/one-time-password.module';
-import { OneTimePasswordEntity } from './one-time-password/entities/OneTimePassword.entity';
 import { FamilyController } from './family/family.controller';
 import { FileModule } from './file/file.module';
 import { FileEntity } from './file/entities/File.entity';
 import { NotificationModule } from './notification/notification.module';
 import { NotificationEntity } from './notification/entities/Notifitcation.entity';
-import { TelegramModule } from './telegram/telegram.module';
-import { TelegramEntity } from './telegram/entities/Telegram.entity';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { CategoryModule } from './category/category.module';
 import { CategoryEntity } from './category/entities/Category.entity';
@@ -40,22 +36,18 @@ import { GlobalCategoryEntity } from './category/entities/GlobalCategory.entity'
         FamilyEntity,
         TransactionEntity,
         MonthlySummaryEntity,
-        OneTimePasswordEntity,
         FileEntity,
         NotificationEntity,
-        TelegramEntity,
         CategoryEntity,
-        GlobalCategoryEntity
+        GlobalCategoryEntity,
       ],
       synchronize: false,
     }),
     FamilyModule,
     TransactionModule,
     UserModule,
-    OneTimePasswordModule,
     FileModule,
     NotificationModule,
-    TelegramModule,
     ThrottlerModule.forRoot({
       throttlers: [
         {

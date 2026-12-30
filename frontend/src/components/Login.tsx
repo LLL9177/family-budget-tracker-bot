@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import {
   Card,
   CardAction,
@@ -12,15 +12,6 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "./ui/alert-dialog";
 import { useGoogleAuth } from "@/hooks/useGoogleAuth";
 import { AuthContext } from "@/contexts/AuthContext";
 import { useTheme } from "./theme-provider";
@@ -42,9 +33,6 @@ const i18n = {
     login: "Login",
     loginWithGoogle: "Login with Google",
 
-    passwordDialogDescription:
-      "We generated a one-time password for your account. You will need to use this password when logging in to your account in our bot.",
-    passwordDialogLabel: "Here's your password:",
   },
 
   uk: {
@@ -62,10 +50,6 @@ const i18n = {
     login: "Увійти",
     loginWithGoogle: "Увійти через Google",
 
-    passwordDialogTitle: "Пароль",
-    passwordDialogDescription:
-      "Ми згенерували одноразовий пароль для вашого акаунта. Він знадобиться для входу у ваш акаунт через нашого бота.",
-    passwordDialogLabel: "Ваш пароль:",
   },
 };
 
@@ -76,18 +60,14 @@ export default function Login() {
   const alertRef = useRef<HTMLDivElement | null>(null);
   const navigate = useNavigate();
   const auth = useContext(AuthContext);
-  const { googleAuth, generatedPassword } = useGoogleAuth(
+  const { googleAuth } = useGoogleAuth(
     auth.setAccess,
-    () => {}
+    () => navigate("/dashboard")
   );
   const { resolvedTheme } = useTheme();
   const currentTheme = resolvedTheme;
 
   const t = i18n[localStorage.getItem("lang") == "en" ? "en" : "uk"];
-
-  useEffect(() => {
-    if (generatedPassword == null) navigate("/dashboard");
-  }, [generatedPassword, navigate]);
 
   async function handleSubmit(e: React.MouseEvent<HTMLButtonElement>) {
     if (!alertRef.current) return;
@@ -208,31 +188,6 @@ export default function Login() {
         <AlertTitle className="title"></AlertTitle>
         <AlertDescription className="desc"></AlertDescription>
       </Alert>
-      <AlertDialog
-        open={generatedPassword !== "" && generatedPassword !== null}
-      >
-        <AlertDialogContent className="gap-0">
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t.password}</AlertDialogTitle>
-          </AlertDialogHeader>
-          <AlertDialogDescription>
-            {t.passwordDialogDescription}
-            <br />
-            {t.passwordDialogLabel}
-          </AlertDialogDescription>
-          <span className="password-span mt-3 mb-5">{generatedPassword}</span>
-          <AlertDialogFooter>
-            <AlertDialogAction
-              className="bg-white !text-black"
-              onClick={() => {
-                navigate("/dashboard");
-              }}
-            >
-              OK
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

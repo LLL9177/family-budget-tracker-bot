@@ -357,7 +357,6 @@ export class FamilyService implements IFamilyService {
       false,
       false,
       false,
-      false,
     );
     if (!user) throw new NotFoundException('User not found');
 

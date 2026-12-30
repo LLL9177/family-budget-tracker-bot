@@ -11,7 +11,6 @@ import useIsMobile from "@/hooks/useIsMobile";
 import Transactions from "./transactions";
 import Notifications from "./notifications";
 import Users from "./users";
-import TelegramRequests from "./telegram-request";
 
 const MARGIN = 40;
 const PAGE_SIZE = 10;
@@ -61,13 +60,11 @@ function FixedAnchor({
 export default function Navigation({ exclude }: { exclude: string }) {
   const ITEMS = [
     "createFamily",
-    "renewOtp",
     "family",
     "transactions",
     "users",
     "register",
     "connectFamily",
-    "authRequests",
     "login",
     "profile",
     "dashboard",
@@ -82,13 +79,11 @@ export default function Navigation({ exclude }: { exclude: string }) {
     en: {
       items: {
         createFamily: "Create Family Page",
-        renewOtp: "Renew OTP Page",
         family: "Family Page",
         users: "Users",
         transactions: "Transactions",
         register: "Register Page",
         connectFamily: "Connect Family Page",
-        authRequests: "Auth Requests",
         login: "Login Page",
         profile: "Profile Page",
         notifications: "Notifications",
@@ -103,13 +98,11 @@ export default function Navigation({ exclude }: { exclude: string }) {
     uk: {
       items: {
         createFamily: "Сторінка створення сім'ї",
-        renewOtp: "Оновлення OTP",
         family: "Сімейна сторінка",
         users: "Користувачі",
         transactions: "Транзакції",
         register: "Реєстрація",
         connectFamily: "Підключення сім'ї",
-        authRequests: "Запити авторизації",
         login: "Вхід",
         profile: "Профіль",
         notifications: "Сповіщення",
@@ -271,8 +264,6 @@ export default function Navigation({ exclude }: { exclude: string }) {
       fetchUser();
     } else if (item == t.items.dashboard) {
       navigate("/dashboard");
-    } else if (item == t.items.renewOtp) {
-      navigate("/renew");
     } else if (item == t.items.connectFamily) {
       navigate("/connect_family");
     } else if (item == t.items.createFamily) {
@@ -502,8 +493,6 @@ export default function Navigation({ exclude }: { exclude: string }) {
               <Transactions hide={() => setOpenedItem(null)} />
             ) : openedItem == t.items.users ? (
               <Users hide={() => setOpenedItem(null)} />
-            ) : openedItem == t.items.authRequests ? (
-              <TelegramRequests hide={() => setOpenedItem(null)} />
             ) : (
               <></>
             )}

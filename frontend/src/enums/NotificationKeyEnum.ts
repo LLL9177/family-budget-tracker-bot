@@ -5,8 +5,6 @@ export const NotificationKeyEnum = {
   JOIN_ACCEPTED: "JOIN_ACCEPTED",
   JOIN_REJECTED: "JOIN_REJECTED",
   USER_JOINED: "USER_JOINED",
-
-  LOGIN_REQUEST: "LOGIN_REQUEST",
 } as const;
 
 export type NotificationKeyEnum =

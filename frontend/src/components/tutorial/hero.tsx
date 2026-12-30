@@ -3,7 +3,7 @@ const i18n = {
     gettingStarted: "Getting Started",
     title: "Using the Telegram Bot",
     description:
-      "This guide explains everything you need to know about using the Family Budget Tracker bot—from opening it for the first time to creating transactions and approving login requests.",
+      "Learn how to connect your account with a secure website link and use the Family Budget Tracker bot to record transactions.",
 
     getStarted: "Get Started",
     jumpToTransactions: "Jump to Transactions",
@@ -14,7 +14,7 @@ const i18n = {
 
     secureLoginTitle: "🔒 Secure Login",
     secureLoginDescription:
-      "Approve every login request before access is granted.",
+      "Connect your Telegram account using the link sent by the bot.",
 
     quickSetupTitle: "⚡ Quick Setup",
     quickSetupDescription: "Most users can finish the setup in under a minute.",
@@ -24,7 +24,7 @@ const i18n = {
     gettingStarted: "Початок роботи",
     title: "Використання Telegram-бота",
     description:
-      "Цей посібник пояснює все, що потрібно знати про використання бота Family Budget Tracker — від першого відкриття до створення транзакцій і підтвердження запитів на вхід.",
+      "Дізнайтеся, як підключити акаунт через безпечне посилання та використовувати бота Family Budget Tracker для створення транзакцій.",
 
     getStarted: "Почати",
     jumpToTransactions: "Перейти до транзакцій",
@@ -35,7 +35,7 @@ const i18n = {
 
     secureLoginTitle: "🔒 Безпечний вхід",
     secureLoginDescription:
-      "Підтверджуйте кожен запит на вхід перед наданням доступу.",
+      "Підключіть акаунт Telegram за посиланням від бота.",
 
     quickSetupTitle: "⚡ Швидке налаштування",
     quickSetupDescription:

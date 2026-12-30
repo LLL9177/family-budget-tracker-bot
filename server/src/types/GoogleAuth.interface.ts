@@ -3,5 +3,4 @@ export interface IGoogleAuth {
     access: string;
     refresh: string;
   };
-  password?: string;
 }

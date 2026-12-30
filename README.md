@@ -210,8 +210,7 @@ family-budget-tracker-bot/
 
 - `POST /auth/register` - Register new user
 - `POST /auth/login` - User login
-- `POST /auth/bot/login` - Bot login
-- `GET /auth/bot/get_username` - Get bot username
+- `POST /auth/bot/login` - Link a Telegram account through the authenticated website URL
 - `GET /auth/profile` - Get user profile
 
 ### Family Management

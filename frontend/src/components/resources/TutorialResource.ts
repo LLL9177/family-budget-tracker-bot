@@ -3,17 +3,11 @@ import type {
   ITutorialSectionPlain,
 } from "@/types/TutorialSection.interface";
 import {
-  Bell,
-  ChartLine,
-  Copy,
   KeyRound,
   Menu,
   Receipt,
-  RefreshCw,
   Send,
-  ShieldCheck,
   User,
-  Users,
   Wallet,
 } from "lucide-react";
 
@@ -52,122 +46,55 @@ export const tutorialResource: ITutorialSection[] = [
         : "Якщо ви часто користуєтеся ботом, закріпіть чат у Telegram. Так вам не доведеться щоразу шукати його.",
   },
   {
-    id: "family-id",
+    id: "username",
     title: (isLangEn: boolean) =>
-      isLangEn ? "Find Family ID" : "Знайдіть ID сім'ї",
+      isLangEn ? "Find your username" : "Знайдіть ваше ім'я користувача",
     description: (isLangEn: boolean) =>
       isLangEn
-        ? "You can find your Family ID in either the Family page or the Dashboard."
-        : "Ви можете знайти ID своєї сім'ї на сторінці «Сім'я» або на головній панелі.",
+        ? "You can find your username in your profile page."
+        : "Ви можите знайти своє ім'я користувача на сторінці профілю.",
     blocks: [
       {
         title: (isLangEn: boolean) =>
-          isLangEn ? "Family page" : "Сторінка «Сім'я»",
+          isLangEn ? "Profile page" : "Сторінка профілю",
         description: (isLangEn: boolean) =>
           isLangEn
-            ? "In the family data section, click the Family ID to copy it."
-            : "У розділі з інформацією про сім'ю натисніть на ID сім'ї, щоб скопіювати його.",
-        icon: Users,
-      },
-      {
-        title: (isLangEn: boolean) =>
-          isLangEn ? "Dashboard" : "Головна панель",
-        description: (isLangEn: boolean) =>
-          isLangEn
-            ? "Look for the Family ID block and click it to copy."
-            : "Знайдіть блок із ID сім'ї та натисніть на нього, щоб скопіювати.",
-        icon: ChartLine,
+            ? "Copy your username in the profile page."
+            : "Скопіюйте своє ім'я користувача на сторінці профілю.",
+        icon: User,
       },
     ],
   },
   {
-    id: "user-id",
+    id: "connect-bot",
     title: (isLangEn: boolean) =>
-      isLangEn ? "Find your User ID" : "Знайдіть свій ID користувача",
+      isLangEn ? "Connect your account" : "Підключіть свій акаунт",
     description: (isLangEn: boolean) =>
       isLangEn
-        ? "Your User ID identifies you within your family. You'll need it when connecting your Telegram account to the website."
-        : "Ваш ID користувача ідентифікує вас у межах сім'ї. Він знадобиться для підключення Telegram-акаунта до сайту.",
+        ? "Link Telegram from the bot using a URL while signed in to the website."
+        : "Підключіть Telegram через посилання від бота, увійшовши на сайт.",
     blocks: [
       {
         title: (isLangEn: boolean) =>
-          isLangEn ? "Open the Profile page" : "Відкрийте сторінку профілю",
+          isLangEn
+            ? "Enter your website username"
+            : "Введіть ім’я користувача сайту",
         description: (isLangEn: boolean) =>
           isLangEn
-            ? "Open the navigation menu and select the Profile page."
-            : "Відкрийте меню навігації та перейдіть на сторінку профілю.",
+            ? "In the Telegram bot, send the username associated with your account."
+            : "Надішліть у Telegram-боті ім’я користувача, пов’язане з вашим акаунтом.",
         icon: User,
       },
       {
         title: (isLangEn: boolean) =>
-          isLangEn ? "Copy your User ID" : "Скопіюйте свій ID користувача",
+          isLangEn
+            ? "Open the authentication link"
+            : "Відкрийте посилання для входу",
         description: (isLangEn: boolean) =>
           isLangEn
-            ? "Click your User ID to copy it to your clipboard."
-            : "Натисніть на свій ID користувача, щоб скопіювати його.",
-        icon: Copy,
-      },
-    ],
-  },
-  {
-    id: "renew-otp",
-    title: (isLangEn: boolean) =>
-      isLangEn ? "Renew your login code (OTP)" : "Оновіть код входу (OTP)",
-    description: (isLangEn: boolean) =>
-      isLangEn
-        ? "The OTP is a temporary code used to securely link your Telegram account with the website. Generate a new one whenever you need to connect again."
-        : "OTP — це тимчасовий код, який використовується для безпечного підключення Telegram-акаунта до сайту. Створіть новий код, коли потрібно повторно виконати підключення.",
-    blocks: [
-      {
-        title: (isLangEn: boolean) =>
-          isLangEn
-            ? "Open the Renew OTP page"
-            : "Відкрийте сторінку оновлення OTP",
-        description: (isLangEn: boolean) =>
-          isLangEn
-            ? 'Open the navigation menu and select "Renew OTP".'
-            : "Відкрийте меню навігації та виберіть «Оновити OTP».",
-        icon: RefreshCw,
-      },
-      {
-        title: (isLangEn: boolean) =>
-          isLangEn ? "Generate a new code" : "Створіть новий код",
-        description: (isLangEn: boolean) =>
-          isLangEn
-            ? "Click the button to generate a new login code, then copy it."
-            : "Натисніть кнопку, щоб створити новий код входу, а потім скопіюйте його.",
+            ? "Follow the URL sent by the bot. Sign in to the website first if prompted."
+            : "Перейдіть за URL від бота. Якщо з’явиться запит, спочатку увійдіть на сайт.",
         icon: KeyRound,
-      },
-    ],
-  },
-  {
-    id: "auth-requests",
-    title: (isLangEn: boolean) =>
-      isLangEn ? "Review login requests" : "Перегляд запитів на вхід",
-    description: (isLangEn: boolean) =>
-      isLangEn
-        ? "Whenever someone attempts to log in using the Telegram bot, you'll receive a request that must be approved before access is granted."
-        : "Коли хтось намагається увійти через Telegram-бота, ви отримаєте запит, який потрібно підтвердити перед наданням доступу.",
-    blocks: [
-      {
-        title: (isLangEn: boolean) =>
-          isLangEn ? "Open Auth Requests" : "Відкрийте «Запити на вхід»",
-        description: (isLangEn: boolean) =>
-          isLangEn
-            ? 'Open the navigation menu and select "Auth Requests".'
-            : "Відкрийте меню навігації та виберіть «Запити на вхід».",
-        icon: Bell,
-      },
-      {
-        title: (isLangEn: boolean) =>
-          isLangEn
-            ? "Approve or reject the request"
-            : "Підтвердіть або відхиліть запит",
-        description: (isLangEn: boolean) =>
-          isLangEn
-            ? "Click ✔ to approve the login request or ✖ to reject it."
-            : "Натисніть ✔, щоб підтвердити запит на вхід, або ✖, щоб відхилити його.",
-        icon: ShieldCheck,
       },
     ],
   },

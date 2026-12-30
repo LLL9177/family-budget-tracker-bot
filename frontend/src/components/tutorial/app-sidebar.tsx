@@ -34,18 +34,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       },
       {
         title: getTutorialSection(2, isLangEn).title,
-        url: "#user-id",
+        url: "#connect-bot",
       },
       {
         title: getTutorialSection(3, isLangEn).title,
-        url: "#renew-otp",
-      },
-      {
-        title: getTutorialSection(4, isLangEn).title,
-        url: "#auth-requests",
-      },
-      {
-        title: getTutorialSection(5, isLangEn).title,
         url: "#make-transaction",
       },
     ],

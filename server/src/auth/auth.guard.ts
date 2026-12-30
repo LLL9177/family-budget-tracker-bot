@@ -39,14 +39,14 @@ export class AuthGuard implements CanActivate {
       res.setHeader('x-access-token', tokens.access);
 
       if (isBot) res.setHeader('x-refresh-token', tokens.refresh);
-      else
+      else {
         res.cookie('refresh', tokens.refresh, {
           httpOnly: true,
           secure: process.env.SECURE_CONNECTION == 'true',
           sameSite: process.env.SECURE_CONNECTION == 'true' ? 'none' : 'lax',
           maxAge: 1000 * 60 * 60 * 24 * 5,
         });
-
+      }
       req['user'] = payload;
       return true;
     }

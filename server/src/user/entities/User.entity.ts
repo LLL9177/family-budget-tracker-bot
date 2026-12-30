@@ -11,7 +11,6 @@ import {
 } from 'typeorm';
 import { FileEntity } from '../../file/entities/File.entity';
 import { NotificationEntity } from '../../notification/entities/Notifitcation.entity';
-import { TelegramEntity } from '../../telegram/entities/Telegram.entity';
 
 @Entity()
 export class UserEntity {
@@ -61,9 +60,6 @@ export class UserEntity {
 
   @Column({ unique: true, type: 'bigint', default: null })
   telegramId: bigint | null;
-
-  @OneToMany(() => TelegramEntity, (telegram) => telegram.user)
-  telegramRequests: TelegramEntity[];
 
   @Column({ nullable: true, default: 'Europe/Berlin' })
   timezone: string;

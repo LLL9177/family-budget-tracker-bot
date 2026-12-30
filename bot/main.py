@@ -4,7 +4,6 @@ from dotenv import load_dotenv
 import os
 import datetime
 import re
-import uuid
 import requests
 import functools
 import uvicorn
@@ -20,6 +19,7 @@ API_TOKEN = os.getenv("API_TOKEN")
 DB_FILENAME = os.getenv("DB_FILE")
 SCHEMA_FILENAME = os.getenv("SCHEMA_FILE")
 BACKEND_URL = os.getenv("BACKEND_URL")
+FRONTEND_URL = os.getenv("FRONTEND_URL")
 
 fastapi_app = FastAPI()
 bot = tb.TeleBot(API_TOKEN)
@@ -41,17 +41,13 @@ i18n = {
         "lets_login": "Let's login to your account",
 
         # Auth / sync
-        "ask_user_id": "Send me your user id",
-        "invalid_user_id": "Please send a valid user id",
-        "ask_password": "Send me your account\'s password (or write \"Google\" if you authenticated using google)",
         "downloading": "Downloading...",
-        "incorrect_credentials": "ID or password is incorrect. Let's try again",
-        "google_word": ("Google", "google"),
-        "ask_otp": "Send me the one-time password",
-        "incorrect_otp": f"Seems like the one-time password is not correct. Maybe it's expired. You can renew it on <code>{os.getenv("FRONTEND_URL")+'/one-time-password/renew'}</code>",
-        "await_review": "Wait until the owner of this account reviews your request.",
-        "review_accept": "The user has accepted your login request.",
-        "review_deny": 'The user has rejected your login request. Type "/start" to try again.',
+        "user_not_found": "User not found. Please try again.",
+        "ask_username": "Enter your username as shown on your profile page on the website:",
+        "follow_auth_url_button": "Follow the link",
+        "follow_auth_url": "Follow this link to log in to your account",
+        "auth_deny": "Error: Unauthorized. Please try again.",
+        "auth_accept": "You have successfully logged into your account",
 
         # Main menu
         "choose_action": "Choose an action:",
@@ -139,17 +135,13 @@ i18n = {
         "lets_login": "Давайте зайдемо в ваш аккаунт",
 
         # Auth / sync
-        "ask_user_id": "Напишіть мені id свого аккаунта",
-        "invalid_user_id": "Будь-ласка надішліть дійсний id",
-        "ask_password": "Напишіть мені пароль твого аккаунта (або напишіть \"Google\" якщо ви авторизувались через Google)",
         "downloading": "Завантаження...",
-        "incorrect_credentials": "ID або пароль неправильні. Давайте спробуемо ще раз",
-        "google_word": ("Google", "google"),
-        "ask_otp": "Надішліть мені свій одноразовий пароль",
-        "incorrect_otp": f"Схоже, що одноразовий пароль невірний. Можливо термін дії закінчився. Ви можете оновити його на <code>{os.getenv("FRONTEND_URL")+"/one-time-assword/renew"}</code>",
-        "await_review": "Зачекайте поки власник цього аккаунту передивиться ваш запит.",
-        "review_accept": "Користувач прийняв ваш запит на вхід.",
-        "review_deny": 'Користувач відхилив ваш запит на вхід. Напишіть "/start" щоб спробувати знову',
+        "user_not_found": "Користувач не знайдений. Спробуйте ще раз.",
+        "ask_username": "Введіть ваше ім'я користувача, яке вказане в сторінці вашого профіля на сайті:",
+        "follow_auth_url_button": "Перейти за посиланням",
+        "follow_auth_url": "Перейдіть за цим посиланням щоб увійти в аккаунт",
+        "auth_deny": "Помилка: Неавторизовано. Спробуйте ще раз",
+        "auth_accept": "Ви успішно увійшли в свій аккаунт",
 
         # Main menu
         "choose_action": "Виберіть дію:",
@@ -313,23 +305,23 @@ def format_date(created, timezone, lang):
         return created[:16]
 
 # ======================== FASTAPI ========================
-
-
-class RequestResult(BaseModel):
+class AuthResult(BaseModel):
     chat_id: int
+    username: str
     lang: Literal["en", "uk"]
     result: bool
 
 
-@fastapi_app.post("/review_result")
-async def revew_result(data: RequestResult):
+@fastapi_app.post("/auth_result")
+async def auth_result(data: AuthResult):
     def t(key, **fmt): return i18n[data.lang][key].format(**
                                                           fmt) if fmt else i18n[data.lang][key]
+
     if not data.result:
-        bot.send_message(data.chat_id, t("review_deny"))
+        bot.send_message(data.chat_id, t("auth_deny"))
         return
 
-    bot.send_message(data.chat_id, t("review_accept"))
+    bot.send_message(data.chat_id, t("auth_accept"))
     m = bot.send_message(data.chat_id, t("loading"))
     main_menu(m, lang=data.lang)
 
@@ -378,10 +370,10 @@ def callback(call):
     parts = call.data.split(" ", 1)
 
     if call.data == "lang_en":
-        set_lang(call.message, lang="en")
+        sync_account(call.message, lang="en")
         return
     elif call.data == "lang_uk":
-        set_lang(call.message, lang="uk")
+        sync_account(call.message, lang="uk")
         return
 
     if len(parts) != 2:
@@ -1015,108 +1007,50 @@ def sync_family(msg, *, lang):
     sync_account(msg, msg.text, lang=lang)
 
 
-def sync_account(msg, family_id, *, lang):
+def sync_account(msg, *, lang):
     def t(key, **fmt): return i18n[lang][key].format(**
         fmt) if fmt else i18n[lang][key]
 
-    def get_password(msg, id, family_id):
-        if msg.text in t("google_word"):
-            google_auth(msg, family_id, id, lang=lang)
+    def get_username(msg):
+        result = check_username(msg.text)
+        if result == False:
+            bot.send_message(m.chat.id, t("user_not_found"))
+            m = bot.send_message(m.chat.id, t("ask_username"))
+            bot.register_next_step_handler(m, get_username)
             return
 
-        password = msg.text
-        login_result = login(
-            msg.from_user.id, 
-            password, 
-            msg.from_user.username, 
-            id, 
-            msg.chat.id, 
-            lang
-        )
+        kb = tb.types.InlineKeyboardMarkup()
+        url = f"{FRONTEND_URL}/auth/bot?username={msg.text}&telegram_id={msg.chat.id}&lang={lang}"
 
-        if login_result == 401 or login_result == 404:
-            bot.send_message(msg.chat.id, t("incorrect_credentials"))
-            m = bot.send_message(msg.chat.id, t("loading"))
-            local_reauth(m, False, lang=lang)
-            return
+        kb.row(tb.types.InlineKeyboardButton(t("follow_auth_url_button"), url=url))
 
-        m = bot.send_message(msg.chat.id, t("await_review"))
-
-    def get_id(msg, family_id):
         try:
-            id = uuid.UUID(msg.text)
+            m = bot.send_message(
+                msg.chat.id,
+                t("follow_auth_url"),
+                reply_markup=kb
+            )
         except Exception:
-            m = bot.send_message(msg.chat.id, t("invalid_user_id"))
-            bot.register_next_step_handler(m, get_id, family_id)
-            return
-        m = bot.send_message(msg.chat.id, t("ask_password"))
-        bot.register_next_step_handler(m, get_password, id, family_id)
+            bot.send_message(
+                msg.chat.id,
+                f'{t("follow_auth_url")}\n{url}'
+            )
 
-    m = bot.send_message(msg.chat.id, t("ask_user_id"))
-    bot.register_next_step_handler(m, get_id, family_id)
-
-
-def google_auth(msg, family_id, user_id, *, lang):
-    def t(key, **fmt): return i18n[lang][key].format(**
-                                                     fmt) if fmt else i18n[lang][key]
-
-    def get_otp(msg, user_id, *, lang):
-        otp = msg.text
-        telegram_id = msg.from_user.id
-
-        res = login_google(
-            telegram_id, otp, msg.from_user.username, user_id, msg.chat.id, lang)
-
-        if res == 404:
-            bot.send_message(msg.chat.id, t("something_wrong"))
-            local_reauth(msg, lang=lang, send_first_m=False)
-            return
-
-        if res == 400:
-            bot.send_message(msg.chat.id, t(
-                "incorrect_otp"), parse_mode="HTML")
-            local_reauth(msg, lang=lang, send_first_m=False)
-            return
-
-        bot.send_message(msg.chat.id, t("await_review"))
-
-    m = bot.send_message(msg.chat.id, t("ask_otp"))
-    bot.register_next_step_handler(m, get_otp, family_id, user_id, lang=lang)
+    m = bot.send_message(msg.chat.id, t("ask_username"))
+    bot.register_next_step_handler(m, get_username)
 
 
 # ======================== DB AND REQUESTS ========================
+def check_username(username):
+    res = fetch(f"/user/check/username={username}", method="get").text
+    return res
+
 def get_timezone(telegram_id):
     tz = fetch(f"/user/timezone?telegram_id={telegram_id}", method="get").text
     if tz is None:
         return ZoneInfo("Atlantic/Reykjavik")
 
     return ZoneInfo(tz)
-
-def login(telegram_id, password, t_username, id, chat_id, lang):
-    res = fetch("/auth/bot/login", {
-        "telegramId": telegram_id,
-        "telegramUsername": t_username,
-        "userId": str(id),
-        "password": password,
-        "chatId": chat_id,
-        "lang": lang
-    })
-
-    return res.status_code
-
-
-def login_google(telegram_id, otp, telegram_username, user_id, chat_id, lang):
-    res = fetch("/auth/bot/google", {
-        "oneTimePassword": otp,
-        "telegramId": telegram_id,
-        "telegramUsername": telegram_username,
-        "userId": str(user_id),
-        "chatId": str(chat_id),
-        "lang": lang
-    })
-
-    return res.status_code
-
 
 def get_family_data(telegram_id):
     res = fetch(

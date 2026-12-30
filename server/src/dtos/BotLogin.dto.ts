@@ -1,7 +1,18 @@
-import { IsString } from 'class-validator';
-import { CreateTelegramRequestDto } from './CreateTelegramRequest.dto';
+import { IsEnum, IsString } from 'class-validator';
+import { IsBigInt } from 'src/decorators/IsBigInt.decorator';
 
-export class BotLoginDto extends CreateTelegramRequestDto {
+enum Lang {
+  en = 'en',
+  uk = 'uk',
+}
+
+export class BotLoginDto {
   @IsString()
-  password: string;
+  username: string;
+
+  @IsEnum(Lang)
+  lang: Lang;
+
+  @IsBigInt()
+  telegram_id: bigint;
 }

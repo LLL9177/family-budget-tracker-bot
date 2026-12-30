@@ -20,7 +20,6 @@ import { BotLoginDto } from 'src/dtos/BotLogin.dto';
 import { GoogleAuthDto } from 'src/dtos/GoogleAuth.dto';
 import type { Response } from 'express';
 import { BotGuard } from '../bot/bot.guard';
-import { BotGoogleLoginDto } from '../dtos/BotGoogleLogin.dto';
 import { BotProfileDto } from 'src/dtos/BotProfile.dto';
 
 @Controller('auth')
@@ -91,16 +90,17 @@ export class AuthController {
     return result;
   }
 
-  @UseGuards(BotGuard)
+  @UseGuards(AuthGuard)
   @Post('bot/login')
-  async botLogin(@Body(new ValidationPipe()) body: BotLoginDto) {
-    return await this.authService.botLogin(body);
-  }
-
-  @UseGuards(BotGuard)
-  @Post('bot/google')
-  async botGoogleAuth(@Body(new ValidationPipe()) body: BotGoogleLoginDto) {
-    return await this.authService.botGoogleAuth(body);
+  async botLogin(
+    @Body(new ValidationPipe()) dto: BotLoginDto,
+  ): Promise<boolean> {
+    await this.authService.botAuth({
+      lang: dto.lang,
+      telegramId: dto.telegram_id,
+      username: dto.username,
+    });
+    return true;
   }
 
   @UseGuards(AuthGuard)
